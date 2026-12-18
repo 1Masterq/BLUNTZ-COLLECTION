@@ -1,115 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>BLUNTZ Store</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-
-body{background:#f5f5f5}
-
-nav{
-  background:#000;
-  color:#fff;
-  padding:15px 20px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-nav a{
-  color:#fff;
-  text-decoration:none;
-  font-weight:bold;
-}
-
-.products{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:20px;
-  padding:20px;
-}
-
-.product{
-  background:#fff;
-  padding:15px;
-  border-radius:8px;
-  text-align:center;
-}
-
-.product img{
-  width:100%;
-  height:220px;
-  object-fit:cover;
-  border-radius:8px;
-}
-
-button{
-  background:#000;
-  color:#fff;
-  border:none;
-  padding:10px;
-  cursor:pointer;
-  border-radius:5px;
-}
-/* ===== FOOTER ===== */
-footer {
-  background: #111;
-  color: #fff;
-  text-align: center;
-  padding: 15px;
-}
-</style>
+  <meta charset="UTF-8">
+  <title>Shop — BLUNTZ Collection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse the full BLUNTZ Collection catalog. Filter by style, pick your size, and add pieces to your bag.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<nav>
-  <h2>BLUNTZ</h2>
-  <a href="cart.html">🛒 Cart</a>
-</nav>
-<section class="products" id="products"></section>
- <!-- FOOTER -->
- <footer>
-  <p>&copy; 2026 BLUNTZ Collection. All rights reserved.</p>
-</footer>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="brand" aria-label="BLUNTZ Collection Home">
+        <span class="brand-mark">
+          <img src="img.jpeg" alt="BLUNTZ logo">
+        </span>
+        <span class="brand-name">BLUNTZ <span>Collection</span></span>
+      </a>
 
-<script>
-const products = [
- {id:1,name:"BLUNTZ Hoodie",price:15000,img:"img 1.jpeg"},
- {id:2,name:"BLUNTZ T-Shirt",price:8000,img:"img 3.jpeg"},
- {id:3,name:"BLUNTZ Black Tee",price:9000,img:"img 5.jpeg"}
-];
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="shopping.html" class="active">Shop</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
 
-let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-const container = document.getElementById("products");
-
-products.forEach(p=>{
-  container.innerHTML += `
-    <div class="product">
-      <img src="${p.img}">
-      <h3>${p.name}</h3>
-      <p>₦${p.price}</p>
-      <button onclick="addToCart(${p.id})">Add to Cart</button>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-link" aria-label="View shopping bag">
+          <span>Bag</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
     </div>
-  `;
-});
+  </header>
 
-function addToCart(id){
-  const item = cart.find(i=>i.id===id);
-  if(item){
-    item.qty++;
-  }else{
-    const product = products.find(p=>p.id===id);
-    cart.push({...product, qty:1});
-  }
-  localStorage.setItem("cart", JSON.stringify(cart));
-  alert("Added to cart");
-}
-</script>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <span>Shop</span>
+        </nav>
+        <h1>All Pieces</h1>
+        <p>Heavyweight graphic crewnecks and racing polo sweats — select your size and add straight to your bag.</p>
+      </div>
+    </section>
 
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <div class="chip-group" role="tablist" aria-label="Product categories">
+            <button type="button" class="chip active" data-store-filter="All">All (5)</button>
+            <button type="button" class="chip" data-store-filter="Crewnecks">Crewnecks (3)</button>
+            <button type="button" class="chip" data-store-filter="Polo Sweats">Polo Sweats (2)</button>
+          </div>
+
+          <div class="store-controls">
+            <label for="storeSearch" class="sr-only">Search products</label>
+            <input id="storeSearch" class="input-control" type="search" placeholder="Search pieces...">
+
+            <label for="storeSort" class="sr-only">Sort products</label>
+            <select id="storeSort" class="select-control">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid" id="products"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <span class="brand-mark"><img src="img.jpeg" alt="BLUNTZ logo"></span>
+            <span class="brand-name">BLUNTZ <span>Collection</span></span>
+          </a>
+          <p>Bold, modern streetwear designed for comfort, confidence, and everyday expression.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shopping.html">Shop All</a></li>
+            <li><a href="cart.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="shopping.html">Graphic Crewnecks</a></li>
+            <li><a href="shopping.html">Racing Polo Sweats</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 BLUNTZ Collection. All rights reserved.</span>
+        <span>Free delivery on orders over ₦35,000.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>

@@ -2,128 +2,264 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>BLUNTZ Collection</title>
+  <title>BLUNTZ Collection — Bold Modern Streetwear</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BLUNTZ Collection delivers bold, modern streetwear designed for comfort and confidence. Shop crewnecks, polo sweats, and limited drops.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- Navigation section-->
-<div class="nav">
-  <div class="brand">
-    <img src="./Img/img.jpeg" alt="BLUNTZ Logo" class="nav-logo">
-    <div class="logo">BLUNTZ Collection</div>
-  </div>
 
-  <div class="menu-toggle" id="menuToggle">☰</div>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="brand" aria-label="BLUNTZ Collection Home">
+        <span class="brand-mark">
+          <img src="img.jpeg" alt="BLUNTZ logo">
+        </span>
+        <span class="brand-name">BLUNTZ <span>Collection</span></span>
+      </a>
 
-  <ul id="navMenu">
-    <li><a href="#home">Home</a></li>
-    <li><a href="#about">About</a></li>
-    <li><a href="shopping.html">shop</a></li>
-    <li><a href="cart.html">🛒</a></li>
-    <li><a href="#contact">Contact</a></li>
-    
-  </ul>
-</div>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#collection">Collection</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="shopping.html">Shop</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
 
-  <!-- HERO -->
-  <div class="hero" id="home">
-    <div class="hero-content">
-      <h1>BLUNTZ Collection delivers bold, modern streetwear designed for comfort and confidence.</h1>
-      <p> Wear your attitude, define your style, and stand out effortlessly. 🔥</p>
-    </div>
-  </div>
-
-  <!-- ABOUT -->
-  <section class="about" id="about">
-    <h2>About Us</h2>
-    <p>
-      BLUNTZ Collection is all about confidence, comfort, and clean style. 
-      <span class="more-text" id="moreText">
-        The brand blends modern streetwear with premium quality, creating pieces that feel as good as they look. From bold hoodies to classic T-shirts, every BLUNTZ design is made to stand out without trying too hard.
-         It’s not just clothing — it’s a lifestyle for people who move with purpose and express themselves through style. 🔥👕
-      </span>
-    </p>
-    <button class="read-btn" id="readBtn">Read More</button>
-  </section>
-
- <!-- SHOP -->
-<section id="shop">
-  <h2>SHOP</h2>
-
-  <!-- MEN -->
-  <h3 class="shop-title">Men</h3>
-  <div class="slider-container">
-    <button class="slide-btn prev" onclick="slideShop('men', -1)">❮</button>
-
-    <div class="slider-track" id="menSlider">
-      <div class="slide">
-        <img src="img 1.jpeg">
-        <p>Men Hoodie</p>
-      </div>
-      <div class="slide">
-        <img src="img 2.jpeg">
-        <p>Men T-Shirt</p>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-link" aria-label="View shopping bag">
+          <span>Bag</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
       </div>
     </div>
+  </header>
 
-    <button class="slide-btn next" onclick="slideShop('men', 1)">❯</button>
-  </div>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <div>
+          <span class="eyebrow">New Season Drop · 2026</span>
+          <h1>Wear your attitude. <span class="accent">Define your style.</span></h1>
+          <p class="hero-lead">
+            BLUNTZ Collection delivers bold, modern streetwear engineered for heavyweight comfort and effortless presence — from graphic crewnecks to vintage-inspired polo sweats.
+          </p>
+          <div class="hero-cta">
+            <a href="shopping.html" class="btn btn-primary">Shop Collection →</a>
+            <a href="#about" class="btn btn-outline">Our Story</a>
+          </div>
+          <div class="hero-dots" id="heroDots" aria-label="Hero slide controls"></div>
+        </div>
 
-  <!-- WOMEN -->
-  <h3 class="shop-title">Women</h3>
-  <div class="slider-container">
-    <button class="slide-btn prev" onclick="slideShop('women', -1)">❮</button>
-
-    <div class="slider-track" id="womenSlider">
-      <div class="slide">
-        <img src="img 3.jpeg">
-        <p>Women Hoodie</p>
+        <div class="hero-showcase" aria-hidden="true">
+          <a href="shopping.html" class="showcase-card">
+            <img src="img%201.jpeg" alt="Dream Big Graffiti Crewneck Noir">
+            <div class="showcase-label">
+              <span>Graffiti Noir</span>
+              <span>₦18,500</span>
+            </div>
+          </a>
+          <a href="shopping.html" class="showcase-card">
+            <img src="img%203.jpeg" alt="Couture 417 Racing Polo Sweat Rust">
+            <div class="showcase-label">
+              <span>Couture 417</span>
+              <span>₦22,000</span>
+            </div>
+          </a>
+        </div>
       </div>
-      <div class="slide">
-        <img src="img 4.jpeg">
-        <p>Women T-Shirt</p>
-      </div>
-    </div>
+    </section>
 
-    <button class="slide-btn next" onclick="slideShop('women', 1)">❯</button>
-  </div>
-
-  <!-- CHILDREN -->
-  <h3 class="shop-title">Children</h3>
-  <div class="slider-container">
-    <button class="slide-btn prev" onclick="slideShop('kids', -1)">❮</button>
-
-    <div class="slider-track" id="kidsSlider">
-      <div class="slide">
-        <img src="img 5.jpeg">
-        <p>Kids Hoodie</p>
-      </div>
-      <div class="slide">
-        <img src="img 6.jpeg">
-        <p>Kids T-Shirt</p>
+    <!-- PERKS BAR -->
+    <div class="perks-bar">
+      <div class="container perks-grid">
+        <div class="perk">
+          <span class="perk-icon">🚚</span>
+          <div><strong>Fast Dispatch</strong>24–48h nationwide shipping</div>
+        </div>
+        <div class="perk">
+          <span class="perk-icon">🧵</span>
+          <div><strong>Heavyweight Fleece</strong>Built to keep its shape</div>
+        </div>
+        <div class="perk">
+          <span class="perk-icon">🎁</span>
+          <div><strong>Free Delivery</strong>On orders over ₦35,000</div>
+        </div>
+        <div class="perk">
+          <span class="perk-icon">↺</span>
+          <div><strong>Easy Size Swap</strong>Hassle-free exchanges</div>
+        </div>
       </div>
     </div>
 
-    <button class="slide-btn next" onclick="slideShop('kids', 1)">❯</button>
-  </div>
-</section>
+    <!-- FEATURED COLLECTION -->
+    <section class="section" id="collection">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Featured Drops</span>
+            <h2 class="section-title">Latest Pieces</h2>
+            <p class="section-subtitle">Limited-run silhouettes designed to turn heads without trying too hard.</p>
+          </div>
+          <div class="chip-group" role="tablist" aria-label="Filter collection">
+            <button type="button" class="chip active" data-home-filter="All">All</button>
+            <button type="button" class="chip" data-home-filter="Crewnecks">Crewnecks</button>
+            <button type="button" class="chip" data-home-filter="Polo Sweats">Polo Sweats</button>
+          </div>
+        </div>
 
-  <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <h2>Contact Us</h2>
-    <form>
-      <input type="text" placeholder="Your Name" required>
-      <input type="email" placeholder="Your Email" required>
-      <textarea rows="4" placeholder="Your Message"></textarea>
-      <button type="submit">Send Message</button>
-    </form>
-  </section>
+        <div class="product-grid" id="featuredGrid"></div>
+
+        <div style="text-align: center; margin-top: 2.5rem;">
+          <a href="shopping.html" class="btn btn-outline">Open Full Store →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about-section" id="about">
+      <div class="container about-grid">
+        <div class="about-media">
+          <img src="img.jpeg" alt="BLUNTZ Fashion and Apparel Store brand card">
+        </div>
+
+        <div class="about-text">
+          <span class="section-kicker">About Us</span>
+          <h2 class="section-title" style="margin-bottom: 1rem;">Streetwear built for people who move with purpose.</h2>
+          <p>
+            BLUNTZ Collection is all about confidence, comfort, and clean style.
+            <span class="more-text" id="moreText">
+              The brand blends modern streetwear silhouettes with premium heavyweight fabrics, creating pieces that feel just as good as they look. From bold graphic crewnecks to vintage racing polo sweats, every BLUNTZ drop is crafted to stand out effortlessly — not just clothing, but a daily uniform for self-expression.
+            </span>
+          </p>
+          <button type="button" class="btn btn-dark btn-sm" id="readBtn">Read More</button>
+
+          <div class="about-stats">
+            <div>
+              <div class="stat-value">05</div>
+              <div class="stat-label">Signature Pieces</div>
+            </div>
+            <div>
+              <div class="stat-value">100%</div>
+              <div class="stat-label">Cotton Blend Fleece</div>
+            </div>
+            <div>
+              <div class="stat-value">48h</div>
+              <div class="stat-label">Avg. Dispatch Time</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <div class="container contact-grid">
+        <div>
+          <span class="section-kicker">Get In Touch</span>
+          <h2 class="section-title">Questions about sizing or orders?</h2>
+          <p class="section-subtitle">Send us a note and our team will reply promptly with fit advice, bulk orders, or delivery updates.</p>
+
+          <div class="contact-info-list">
+            <div class="contact-info-item">
+              <span class="perk-icon">✉</span>
+              <div>
+                <strong>Email</strong>
+                <span>orders@bluntzcollection.com</span>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <span class="perk-icon">📍</span>
+              <div>
+                <strong>Delivery</strong>
+                <span>Nationwide doorstep shipping</span>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <span class="perk-icon">⏱</span>
+              <div>
+                <strong>Support Hours</strong>
+                <span>Mon – Sat · 9:00 AM – 7:00 PM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <form id="contactForm">
+            <div class="form-field">
+              <label for="contactName">Your Name</label>
+              <input id="contactName" type="text" placeholder="e.g. David Okafor" required>
+            </div>
+            <div class="form-field">
+              <label for="contactEmail">Email Address</label>
+              <input id="contactEmail" type="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-field">
+              <label for="contactMsg">Message</label>
+              <textarea id="contactMsg" rows="4" placeholder="Tell us how we can help..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+            <div id="contactStatus" class="form-status" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- FOOTER -->
-  <footer>
-    <p>&copy; 2026 BLUNTZ Collection. All rights reserved.</p>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <span class="brand-mark"><img src="img.jpeg" alt="BLUNTZ logo"></span>
+            <span class="brand-name">BLUNTZ <span>Collection</span></span>
+          </a>
+          <p>Bold, modern streetwear designed for comfort, confidence, and everyday expression.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shopping.html">Shop All</a></li>
+            <li><a href="cart.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="shopping.html">Graphic Crewnecks</a></li>
+            <li><a href="shopping.html">Racing Polo Sweats</a></li>
+            <li><a href="#collection">New Drops</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <ul class="footer-links">
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="cart.html">Free Delivery Info</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 BLUNTZ Collection. All rights reserved.</span>
+        <span>Crafted for comfort &amp; presence.</span>
+      </div>
+    </div>
   </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
