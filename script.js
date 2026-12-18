@@ -1,81 +1,81 @@
 /* =========================================================
-   BLUNTZ Collection — Shared Storefront Logic
+   BLUNTZ — Storefront Script
    ========================================================= */
 
 const PRODUCTS = [
   {
     id: 1,
-    name: "Dream Big Graffiti Crewneck — Noir",
+    sku: "BZ-01",
+    name: "Graffiti Crewneck — Black",
     category: "Crewnecks",
     price: 18500,
     img: "img%201.jpeg",
-    badge: "Bestseller",
     sizes: ["S", "M", "L", "XL"],
     description:
-      "Heavyweight black & oatmeal fleece crewneck featuring bold hand-drawn graffiti graphics and contrast paneled sleeves. Built for relaxed everyday comfort."
+      "Black and oatmeal paneled fleece crewneck with screen-printed graphic artwork across the chest. Relaxed drop-shoulder cut, ribbed cuffs and hem."
   },
   {
     id: 2,
-    name: "Dream Big Graffiti Crewneck — Cream",
+    sku: "BZ-02",
+    name: "Graffiti Crewneck — Oatmeal",
     category: "Crewnecks",
     price: 18500,
     img: "img%202.jpeg",
-    badge: "New Drop",
     sizes: ["S", "M", "L", "XL"],
     description:
-      "Inverted cream & obsidian colorway of our signature graffiti sweatshirt. Soft brushed interior with ribbed cuffs and hem for a structured streetwear drape."
+      "Reverse oatmeal and black colorway of the graffiti crewneck. Brushed fleece interior with contrast side panels and heavy rib trim."
   },
   {
     id: 3,
-    name: "Couture 417 Racing Polo Sweat — Rust",
+    sku: "BZ-03",
+    name: "Couture 417 Polo Sweat — Brown",
     category: "Polo Sweats",
     price: 22000,
     img: "img%203.jpeg",
-    badge: "Limited",
     sizes: ["S", "M", "L", "XL"],
     description:
-      "Vintage-inspired rust brown collared polo sweatshirt with contrast black stripe panel, button placket, and bold front-and-back Racing Club graphics."
+      "Rust brown collared polo sweatshirt with contrast black chest band, two-button placket, and front-and-back Racing Club prints."
   },
   {
     id: 4,
-    name: "Saint Graphic Raglan Crewneck",
+    sku: "BZ-04",
+    name: "Saint Raglan Crewneck — White",
     category: "Crewnecks",
     price: 19500,
     img: "img%204.jpeg",
-    badge: "Trending",
     sizes: ["S", "M", "L", "XL"],
     description:
-      "Crisp white & heather-grey raglan crewneck with gothic front and back statement prints. Easy to pair with cargos, denim, or relaxed joggers."
+      "White body with heather-grey raglan sleeves and high-contrast gothic front and back prints. Boxy everyday fit."
   },
   {
     id: 5,
-    name: "Couture 417 Racing Polo Sweat — Ivory",
+    sku: "BZ-05",
+    name: "Couture 417 Polo Sweat — White",
     category: "Polo Sweats",
     price: 22000,
     img: "img%205.jpeg",
-    badge: "New Drop",
     sizes: ["S", "M", "L", "XL"],
     description:
-      "Clean ivory and jet-black edition of the Couture 417 Racing Club collared sweat. Sharp contrast collar, heavyweight knit, and standout back print."
+      "White and black edition of the Couture 417 collared polo sweatshirt with contrast twill collar and oversized back graphic."
   }
 ];
 
 const FREE_SHIPPING_THRESHOLD = 35000;
 const FLAT_SHIPPING_FEE = 2500;
 const CART_KEY = "bluntz_cart_v2";
+const selectedSizes = {};
 
 function formatNaira(amount) {
   return `₦${Number(amount).toLocaleString("en-NG")}`;
 }
 
-/* ===== CART STORAGE ===== */
+/* ===== BAG STORAGE ===== */
 function getCart() {
   try {
     const raw = localStorage.getItem(CART_KEY);
     if (raw) return JSON.parse(raw);
-    // Migrate legacy cart items if present
     const legacy = JSON.parse(localStorage.getItem("cart") || "[]");
-    if (Array.isArray(legacy) && legacy.length > 0) {
+    if (Array.isArray(legacy) && legacy.length) {
       const migrated = legacy
         .map((item) => {
           const match = PRODUCTS.find((p) => p.id === item.id);
@@ -93,15 +93,11 @@ function getCart() {
 
 function saveCart(cart) {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  updateCartBadges();
+  updateBagCount();
 }
 
-function getCartCount() {
-  return getCart().reduce((sum, item) => sum + item.qty, 0);
-}
-
-function updateCartBadges() {
-  const count = getCartCount();
+function updateBagCount() {
+  const count = getCart().reduce((sum, item) => sum + item.qty, 0);
   document.querySelectorAll("[data-cart-count]").forEach((el) => {
     el.textContent = count;
   });
@@ -112,210 +108,191 @@ function addToCart(productId, size = "L") {
   if (!product) return;
 
   const cart = getCart();
-  const existing = cart.find((item) => item.id === productId && item.size === size);
+  const existing = cart.find((i) => i.id === productId && i.size === size);
   if (existing) {
     existing.qty += 1;
   } else {
     cart.push({ id: productId, size, qty: 1 });
   }
   saveCart(cart);
-  showToast(`Added ${product.name} (${size}) to your bag`);
+  showNotice(`Added — ${product.name} (${size})`);
 }
 
-function showToast(message) {
-  let container = document.getElementById("toastContainer");
-  if (!container) {
-    container = document.createElement("div");
-    container.id = "toastContainer";
-    container.className = "toast-container";
-    document.body.appendChild(container);
+let noticeTimer;
+function showNotice(text) {
+  let el = document.getElementById("noticeBar");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "noticeBar";
+    el.className = "notice-bar";
+    document.body.appendChild(el);
   }
-  const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.opacity = "0";
-    toast.style.transform = "translateY(8px)";
-    toast.style.transition = "all 0.25s ease";
-    setTimeout(() => toast.remove(), 260);
-  }, 2600);
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
 /* ===== MOBILE MENU ===== */
 function initMenu() {
   const toggle = document.getElementById("menuToggle");
-  const menu = document.getElementById("navMenu");
-  if (!toggle || !menu) return;
+  const drawer = document.getElementById("mobileNav");
+  if (!toggle || !drawer) return;
 
   toggle.addEventListener("click", () => {
-    const isOpen = menu.classList.toggle("show");
-    toggle.classList.toggle("open", isOpen);
-    toggle.setAttribute("aria-expanded", String(isOpen));
-  });
-
-  menu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      menu.classList.remove("show");
-      toggle.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-    });
+    const open = drawer.classList.toggle("show");
+    toggle.textContent = open ? "Close" : "Menu";
+    toggle.setAttribute("aria-expanded", String(open));
   });
 }
 
-/* ===== HERO SLIDESHOW ===== */
-function initHeroSlideshow() {
-  const hero = document.querySelector(".hero");
-  if (!hero) return;
+/* ===== HERO PHOTO SWITCHER ===== */
+function initHeroLookbook() {
+  const frame = document.getElementById("heroPhotoFrame");
+  if (!frame) return;
 
-  const slides = [
-    "https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=1600&q=80",
-    "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1600&q=80",
-    "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1600&q=80"
-  ];
+  const featured = [PRODUCTS[0], PRODUCTS[2], PRODUCTS[4], PRODUCTS[3]];
+  frame.innerHTML = featured
+    .map((p, i) => `<img src="${p.img}" alt="${p.name}" class="${i === 0 ? "active" : ""}">`)
+    .join("");
 
-  const dotsWrap = document.getElementById("heroDots");
-  let current = 0;
-  let timer = null;
+  const imgs = frame.querySelectorAll("img");
+  const caption = document.getElementById("heroCaption");
+  const counter = document.getElementById("heroCounter");
+  let idx = 0;
 
-  function setSlide(idx) {
-    current = idx % slides.length;
-    hero.style.backgroundImage = `url("${slides[current]}")`;
-    if (dotsWrap) {
-      dotsWrap.querySelectorAll(".hero-dot").forEach((dot, i) => {
-        dot.classList.toggle("active", i === current);
-      });
-    }
+  function renderSlide(nextIdx) {
+    idx = (nextIdx + featured.length) % featured.length;
+    imgs.forEach((img, i) => img.classList.toggle("active", i === idx));
+    if (caption) caption.textContent = `${featured[idx].sku} — ${featured[idx].name}`;
+    if (counter) counter.textContent = `0${idx + 1} / 0${featured.length}`;
   }
 
-  if (dotsWrap) {
-    dotsWrap.innerHTML = slides
-      .map(
-        (_, i) =>
-          `<button class="hero-dot${i === 0 ? " active" : ""}" type="button" aria-label="Slide ${i + 1}" data-slide="${i}"></button>`
-      )
-      .join("");
-    dotsWrap.querySelectorAll(".hero-dot").forEach((dot) => {
-      dot.addEventListener("click", () => {
-        setSlide(Number(dot.dataset.slide));
-        clearInterval(timer);
-        timer = setInterval(() => setSlide(current + 1), 5000);
-      });
-    });
-  }
+  document.getElementById("heroPrev")?.addEventListener("click", () => renderSlide(idx - 1));
+  document.getElementById("heroNext")?.addEventListener("click", () => renderSlide(idx + 1));
 
-  // Render first image immediately (no blank wait)
-  setSlide(0);
-  timer = setInterval(() => setSlide(current + 1), 5000);
+  renderSlide(0);
+  setInterval(() => renderSlide(idx + 1), 5000);
 }
 
-/* ===== READ MORE ===== */
+/* ===== ABOUT READ MORE ===== */
 function initReadMore() {
   const btn = document.getElementById("readBtn");
-  const moreText = document.getElementById("moreText");
-  if (!btn || !moreText) return;
+  const more = document.getElementById("moreText");
+  if (!btn || !more) return;
 
   btn.addEventListener("click", () => {
-    const isOpen = moreText.classList.toggle("open");
-    btn.textContent = isOpen ? "Read Less" : "Read More";
+    const open = more.classList.toggle("open");
+    btn.textContent = open ? "Read less" : "Read more";
   });
 }
 
-/* ===== PRODUCT CARD RENDERING ===== */
-const selectedSizes = {};
+/* ===== PRODUCT CARDS ===== */
+function renderProducts(container, list) {
+  if (!container) return;
 
-function renderProductCards(targetEl, list) {
-  if (!targetEl) return;
   if (!list.length) {
-    targetEl.innerHTML = `
-      <div class="empty-state" style="grid-column: 1 / -1;">
-        <div class="empty-icon">🔍</div>
-        <h3>No pieces match your filter</h3>
-        <p>Try clearing your search or switching to another category.</p>
+    container.innerHTML = `
+      <div class="empty-bag" style="grid-column: 1 / -1;">
+        <h3>No matching pieces</h3>
+        <p>Clear your search or switch categories.</p>
       </div>
     `;
     return;
   }
 
-  targetEl.innerHTML = list
+  container.innerHTML = list
     .map((p) => {
-      const activeSize = selectedSizes[p.id] || "L";
-      const badgeClass = p.badge === "Bestseller" || p.badge === "Limited" ? "product-tag accent" : "product-tag";
+      const size = selectedSizes[p.id] || "L";
       return `
-        <article class="product-card" data-product-id="${p.id}">
-          <div class="product-media" data-quickview="${p.id}">
+        <article class="product-card">
+          <div class="product-media" data-qv="${p.id}">
             <img src="${p.img}" alt="${p.name}" loading="lazy">
-            <span class="${badgeClass}">${p.badge}</span>
-            <span class="quick-view-pill">Quick View</span>
+            <span class="product-sku">${p.sku}</span>
+            <span class="quick-add-strip">Quick View</span>
           </div>
-          <div class="product-body">
-            <div class="product-meta">
-              <span class="product-category">${p.category}</span>
-              <span class="product-price">${formatNaira(p.price)}</span>
-            </div>
-            <h3 class="product-title" data-quickview="${p.id}">${p.name}</h3>
-            <div class="size-row" role="group" aria-label="Select size for ${p.name}">
+          <div class="product-row">
+            <h3 class="product-title" data-qv="${p.id}">${p.name}</h3>
+            <span class="product-price">${formatNaira(p.price)}</span>
+          </div>
+          <div class="product-sub">${p.category}</div>
+          <div class="product-controls">
+            <div class="size-group" role="group" aria-label="Size for ${p.name}">
               ${p.sizes
                 .map(
                   (sz) =>
-                    `<button type="button" class="size-pill${sz === activeSize ? " active" : ""}" data-size-for="${p.id}" data-size="${sz}">${sz}</button>`
+                    `<button type="button" class="size-btn${sz === size ? " active" : ""}" data-sz-for="${p.id}" data-sz="${sz}">${sz}</button>`
                 )
                 .join("")}
             </div>
-            <button type="button" class="btn btn-primary btn-block btn-sm" data-add-to-cart="${p.id}">
-              Add to Bag
-            </button>
+            <button type="button" class="btn btn-solid btn-sm" data-add="${p.id}">Add to bag</button>
           </div>
         </article>
       `;
     })
     .join("");
 
-  targetEl.querySelectorAll("[data-size-for]").forEach((btn) => {
+  container.querySelectorAll("[data-sz-for]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.sizeFor);
-      selectedSizes[id] = btn.dataset.size;
-      const row = btn.closest(".size-row");
-      row.querySelectorAll(".size-pill").forEach((b) => b.classList.remove("active"));
+      const id = Number(btn.dataset.szFor);
+      selectedSizes[id] = btn.dataset.sz;
+      btn.closest(".size-group").querySelectorAll(".size-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
     });
   });
 
-  targetEl.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
+  container.querySelectorAll("[data-add]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.addToCart);
+      const id = Number(btn.dataset.add);
       addToCart(id, selectedSizes[id] || "L");
     });
   });
 
-  targetEl.querySelectorAll("[data-quickview]").forEach((el) => {
-    el.addEventListener("click", () => openQuickView(Number(el.dataset.quickview)));
+  container.querySelectorAll("[data-qv]").forEach((el) => {
+    el.addEventListener("click", () => openQuickView(Number(el.dataset.qv)));
   });
 }
 
-/* ===== QUICK VIEW MODAL ===== */
-function ensureQuickViewModal() {
-  let backdrop = document.getElementById("quickViewModal");
+/* ===== LOOKBOOK STRIP (HOME) ===== */
+function initLookbookStrip() {
+  const el = document.getElementById("lookbookStrip");
+  if (!el) return;
+
+  el.innerHTML = PRODUCTS.map(
+    (p, i) => `
+      <div class="lookbook-tile" data-qv="${p.id}">
+        <div class="frame"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
+        <span><span>0${i + 1}</span><span>${formatNaira(p.price)}</span></span>
+      </div>
+    `
+  ).join("");
+
+  el.querySelectorAll("[data-qv]").forEach((tile) => {
+    tile.addEventListener("click", () => openQuickView(Number(tile.dataset.qv)));
+  });
+}
+
+/* ===== QUICK VIEW ===== */
+function getQuickViewModal() {
+  let backdrop = document.getElementById("qvModal");
   if (backdrop) return backdrop;
 
   backdrop = document.createElement("div");
-  backdrop.id = "quickViewModal";
+  backdrop.id = "qvModal";
   backdrop.className = "modal-backdrop";
   backdrop.innerHTML = `
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
-      <button class="modal-close" type="button" aria-label="Close quick view">&times;</button>
-      <div class="quickview-grid">
-        <div class="quickview-media">
-          <img id="qvImg" src="" alt="">
-        </div>
-        <div class="quickview-body">
-          <span class="section-kicker" id="qvCat"></span>
+      <button type="button" class="modal-close" aria-label="Close">&times;</button>
+      <div class="qv-grid">
+        <div class="qv-img"><img id="qvImg" src="" alt=""></div>
+        <div class="qv-body">
+          <div class="kicker" id="qvSku"></div>
           <h2 id="qvTitle"></h2>
-          <div class="product-price" id="qvPrice" style="font-size: 1.35rem;"></div>
-          <p class="quickview-desc" id="qvDesc"></p>
-          <div class="size-row" id="qvSizes"></div>
-          <button type="button" class="btn btn-primary btn-block" id="qvAddBtn">Add to Bag</button>
-          <a href="cart.html" class="btn btn-outline btn-block">View Bag</a>
+          <div class="mono" id="qvPrice" style="font-size: 16px;"></div>
+          <p class="qv-desc" id="qvDesc"></p>
+          <div class="size-group" id="qvSizes" style="width: fit-content;"></div>
+          <button type="button" class="btn btn-solid btn-full" id="qvAdd">Add to bag</button>
+          <a href="cart.html" class="btn btn-line btn-full">View bag</a>
         </div>
       </div>
     </div>
@@ -333,150 +310,143 @@ function openQuickView(productId) {
   const product = PRODUCTS.find((p) => p.id === productId);
   if (!product) return;
 
-  const backdrop = ensureQuickViewModal();
-  const activeSize = selectedSizes[product.id] || "L";
-  backdrop.querySelector("#qvImg").src = product.img;
-  backdrop.querySelector("#qvImg").alt = product.name;
-  backdrop.querySelector("#qvCat").textContent = product.category;
-  backdrop.querySelector("#qvTitle").textContent = product.name;
-  backdrop.querySelector("#qvPrice").textContent = formatNaira(product.price);
-  backdrop.querySelector("#qvDesc").textContent = product.description;
+  const modal = getQuickViewModal();
+  const active = selectedSizes[product.id] || "L";
+  modal.querySelector("#qvImg").src = product.img;
+  modal.querySelector("#qvImg").alt = product.name;
+  modal.querySelector("#qvSku").textContent = `${product.sku} · ${product.category}`;
+  modal.querySelector("#qvTitle").textContent = product.name;
+  modal.querySelector("#qvPrice").textContent = formatNaira(product.price);
+  modal.querySelector("#qvDesc").textContent = product.description;
 
-  const sizesEl = backdrop.querySelector("#qvSizes");
+  const sizesEl = modal.querySelector("#qvSizes");
   sizesEl.innerHTML = product.sizes
     .map(
-      (sz) =>
-        `<button type="button" class="size-pill${sz === activeSize ? " active" : ""}" data-qv-size="${sz}">${sz}</button>`
+      (sz) => `<button type="button" class="size-btn${sz === active ? " active" : ""}" style="width:42px;height:40px;" data-qv-sz="${sz}">${sz}</button>`
     )
     .join("");
-  sizesEl.querySelectorAll("[data-qv-size]").forEach((btn) => {
+  sizesEl.querySelectorAll("[data-qv-sz]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      selectedSizes[product.id] = btn.dataset.qvSize;
-      sizesEl.querySelectorAll(".size-pill").forEach((b) => b.classList.remove("active"));
+      selectedSizes[product.id] = btn.dataset.qvSz;
+      sizesEl.querySelectorAll(".size-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
     });
   });
 
-  const addBtn = backdrop.querySelector("#qvAddBtn");
-  addBtn.onclick = () => {
+  modal.querySelector("#qvAdd").onclick = () => {
     addToCart(product.id, selectedSizes[product.id] || "L");
-    backdrop.classList.remove("open");
+    modal.classList.remove("open");
   };
 
-  backdrop.classList.add("open");
+  modal.classList.add("open");
 }
 
-/* ===== FEATURED GRID (HOME) ===== */
-function initFeaturedSection() {
+/* ===== HOME FEATURED ===== */
+function initHomeCollection() {
   const grid = document.getElementById("featuredGrid");
   if (!grid) return;
 
-  let activeCat = "All";
-  const apply = () => {
-    const filtered = activeCat === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCat);
-    renderProductCards(grid, filtered);
+  let cat = "All";
+  const render = () => {
+    const list = cat === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === cat);
+    renderProducts(grid, list);
   };
 
-  document.querySelectorAll("[data-home-filter]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      activeCat = chip.dataset.homeFilter;
-      document.querySelectorAll("[data-home-filter]").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      apply();
+  document.querySelectorAll("[data-home-filter]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      cat = tab.dataset.homeFilter;
+      document.querySelectorAll("[data-home-filter]").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      render();
     });
   });
 
-  apply();
+  render();
 }
 
-/* ===== FULL STORE PAGE ===== */
-function initStorePage() {
+/* ===== SHOP PAGE ===== */
+function initShopPage() {
   const grid = document.getElementById("products");
   if (!grid) return;
 
-  const searchInput = document.getElementById("storeSearch");
-  const sortSelect = document.getElementById("storeSort");
-  let activeCat = "All";
+  const search = document.getElementById("storeSearch");
+  const sort = document.getElementById("storeSort");
+  let cat = "All";
 
-  const apply = () => {
-    const query = (searchInput?.value || "").trim().toLowerCase();
-    const sortBy = sortSelect?.value || "featured";
-
+  const render = () => {
+    const q = (search?.value || "").trim().toLowerCase();
+    const s = sort?.value || "featured";
     let list = PRODUCTS.filter((p) => {
-      const matchesCat = activeCat === "All" || p.category === activeCat;
-      const matchesQuery =
-        !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
-      return matchesCat && matchesQuery;
+      const okCat = cat === "All" || p.category === cat;
+      const okQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+      return okCat && okQ;
     });
-
-    if (sortBy === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
-    if (sortBy === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
-
-    renderProductCards(grid, list);
+    if (s === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
+    if (s === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+    renderProducts(grid, list);
   };
 
-  document.querySelectorAll("[data-store-filter]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      activeCat = chip.dataset.storeFilter;
-      document.querySelectorAll("[data-store-filter]").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      apply();
+  document.querySelectorAll("[data-store-filter]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      cat = tab.dataset.storeFilter;
+      document.querySelectorAll("[data-store-filter]").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      render();
     });
   });
 
-  searchInput?.addEventListener("input", apply);
-  sortSelect?.addEventListener("change", apply);
-  apply();
+  search?.addEventListener("input", render);
+  sort?.addEventListener("change", render);
+  render();
 }
 
 /* ===== CART PAGE ===== */
 function initCartPage() {
-  const cartContainer = document.getElementById("cartItems");
-  const summaryCard = document.getElementById("cartSummary");
-  if (!cartContainer) return;
+  const listEl = document.getElementById("cartItems");
+  const sumBox = document.getElementById("cartSummary");
+  if (!listEl) return;
 
   const render = () => {
     const cart = getCart();
     if (!cart.length) {
-      cartContainer.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-icon">🛍️</div>
-          <h3>Your bag is empty</h3>
-          <p>Explore our latest streetwear drops and add your favorites to the bag.</p>
-          <a href="shopping.html" class="btn btn-primary">Browse Collection</a>
+      listEl.innerHTML = `
+        <div class="empty-bag">
+          <h3>Your bag is empty.</h3>
+          <p>Nothing added yet. Browse the current drop to pick your pieces.</p>
+          <a href="shopping.html" class="btn btn-solid">Shop now</a>
         </div>
       `;
-      if (summaryCard) summaryCard.style.display = "none";
+      if (sumBox) sumBox.style.display = "none";
       return;
     }
 
-    if (summaryCard) summaryCard.style.display = "block";
+    if (sumBox) sumBox.style.display = "block";
     let subtotal = 0;
 
-    cartContainer.innerHTML = cart
+    listEl.innerHTML = cart
       .map((entry, idx) => {
-        const product = PRODUCTS.find((p) => p.id === entry.id);
-        if (!product) return "";
-        const lineTotal = product.price * entry.qty;
-        subtotal += lineTotal;
+        const p = PRODUCTS.find((item) => item.id === entry.id);
+        if (!p) return "";
+        const line = p.price * entry.qty;
+        subtotal += line;
         return `
-          <article class="cart-item">
-            <img src="${product.img}" alt="${product.name}">
+          <article class="cart-row">
+            <img src="${p.img}" alt="${p.name}">
             <div>
-              <div class="cart-item-top">
+              <div class="cart-row-head">
                 <div>
-                  <h3 class="cart-item-title">${product.name}</h3>
-                  <p class="cart-item-sub">${product.category} · Size ${entry.size} · ${formatNaira(product.price)}</p>
+                  <h3 class="cart-row-title">${p.name}</h3>
+                  <div class="cart-row-meta">${p.sku} · Size ${entry.size} · ${formatNaira(p.price)}</div>
                 </div>
-                <button type="button" class="remove-btn" data-remove="${idx}">Remove</button>
+                <button type="button" class="plain-btn" data-remove="${idx}">Remove</button>
               </div>
-              <div class="cart-item-bottom">
-                <div class="qty-control">
-                  <button type="button" aria-label="Decrease quantity" data-qty="${idx}" data-delta="-1">−</button>
+              <div class="cart-row-foot">
+                <div class="qty-box">
+                  <button type="button" aria-label="Decrease" data-qty="${idx}" data-delta="-1">−</button>
                   <span>${entry.qty}</span>
-                  <button type="button" aria-label="Increase quantity" data-qty="${idx}" data-delta="1">+</button>
+                  <button type="button" aria-label="Increase" data-qty="${idx}" data-delta="1">+</button>
                 </div>
-                <span class="cart-subtotal">${formatNaira(lineTotal)}</span>
+                <span class="cart-line-price">${formatNaira(line)}</span>
               </div>
             </div>
           </article>
@@ -485,41 +455,40 @@ function initCartPage() {
       .join("");
 
     const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
-    const grandTotal = subtotal + shipping;
-    const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-    const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+    const total = subtotal + shipping;
+    const left = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
     document.getElementById("cartSubtotal").textContent = formatNaira(subtotal);
     document.getElementById("cartShipping").textContent = shipping === 0 ? "Free" : formatNaira(shipping);
-    document.getElementById("cartTotal").textContent = formatNaira(grandTotal);
+    document.getElementById("cartTotal").textContent = formatNaira(total);
 
-    const meter = document.getElementById("shippingMeter");
-    if (meter) {
-      meter.innerHTML =
-        remaining === 0
-          ? `<strong>🎉 You've unlocked free delivery!</strong><div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>`
-          : `Add <strong>${formatNaira(remaining)}</strong> more for free delivery.<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+    const note = document.getElementById("shipNote");
+    if (note) {
+      note.textContent =
+        left === 0
+          ? "Free delivery applied to this order."
+          : `${formatNaira(left)} away from free delivery.`;
     }
 
-    cartContainer.querySelectorAll("[data-qty]").forEach((btn) => {
+    listEl.querySelectorAll("[data-qty]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.qty);
         const delta = Number(btn.dataset.delta);
-        const updated = getCart();
-        updated[idx].qty += delta;
-        if (updated[idx].qty <= 0) updated.splice(idx, 1);
-        saveCart(updated);
+        const next = getCart();
+        next[idx].qty += delta;
+        if (next[idx].qty <= 0) next.splice(idx, 1);
+        saveCart(next);
         render();
       });
     });
 
-    cartContainer.querySelectorAll("[data-remove]").forEach((btn) => {
+    listEl.querySelectorAll("[data-remove]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.remove);
-        const updated = getCart();
-        updated.splice(idx, 1);
-        saveCart(updated);
-        showToast("Item removed from bag");
+        const next = getCart();
+        next.splice(idx, 1);
+        saveCart(next);
+        showNotice("Removed from bag");
         render();
       });
     });
@@ -527,17 +496,17 @@ function initCartPage() {
 
   document.getElementById("clearCartBtn")?.addEventListener("click", () => {
     saveCart([]);
-    showToast("Bag cleared");
+    showNotice("Bag cleared");
     render();
   });
 
   document.getElementById("checkoutBtn")?.addEventListener("click", () => {
     const ref = `BLZ-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-    const totalText = document.getElementById("cartTotal").textContent;
+    const totalStr = document.getElementById("cartTotal").textContent;
     const modal = document.getElementById("checkoutModal");
     if (modal) {
       document.getElementById("orderRef").textContent = ref;
-      document.getElementById("orderTotalSummary").textContent = totalText;
+      document.getElementById("orderTotalSummary").textContent = totalStr;
       modal.classList.add("open");
     }
     saveCart([]);
@@ -563,21 +532,21 @@ function initContactForm() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = form.querySelector('input[type="text"]').value.trim();
-    status.className = "form-status success";
-    status.textContent = `Thanks, ${name || "friend"}! Your message has been received — we'll get back to you shortly.`;
+    status.textContent = `Message received${name ? `, ${name}` : ""}. We will reply by email.`;
+    status.classList.add("show");
     form.reset();
-    showToast("Message sent successfully");
+    showNotice("Message sent");
   });
 }
 
-/* ===== INIT ===== */
 document.addEventListener("DOMContentLoaded", () => {
-  updateCartBadges();
+  updateBagCount();
   initMenu();
-  initHeroSlideshow();
+  initHeroLookbook();
   initReadMore();
-  initFeaturedSection();
-  initStorePage();
+  initLookbookStrip();
+  initHomeCollection();
+  initShopPage();
   initCartPage();
   initContactForm();
 });

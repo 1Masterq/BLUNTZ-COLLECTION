@@ -4,76 +4,72 @@
   <meta charset="UTF-8">
   <title>Shop — BLUNTZ Collection</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Browse the full BLUNTZ Collection catalog. Filter by style, pick your size, and add pieces to your bag.">
+  <meta name="description" content="Shop BLUNTZ Collection crewnecks and collared racing polo sweats.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="site-header">
-    <div class="container nav">
-      <a href="index.html" class="brand" aria-label="BLUNTZ Collection Home">
-        <span class="brand-mark">
-          <img src="img.jpeg" alt="BLUNTZ logo">
-        </span>
-        <span class="brand-name">BLUNTZ <span>Collection</span></span>
-      </a>
+  <div class="announcement">Free delivery on orders over ₦35,000 &nbsp;/&nbsp; Nationwide shipping</div>
 
-      <ul class="nav-menu" id="navMenu">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="index.html#about">About</a></li>
+  <header class="site-header">
+    <div class="wrap nav">
+      <ul class="nav-left">
         <li><a href="shopping.html" class="active">Shop</a></li>
+        <li><a href="index.html#lookbook">Lookbook</a></li>
+        <li><a href="index.html#about">About</a></li>
         <li><a href="index.html#contact">Contact</a></li>
       </ul>
 
-      <div class="nav-actions">
-        <a href="cart.html" class="cart-link" aria-label="View shopping bag">
-          <span>Bag</span>
-          <span class="cart-badge" data-cart-count>0</span>
-        </a>
-        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
-          <span class="bar"></span>
-          <span class="bar"></span>
-          <span class="bar"></span>
-        </button>
+      <a href="index.html" class="brand-center" aria-label="BLUNTZ Home">
+        <span class="brand-mark"><img src="img.jpeg" alt="BLUNTZ mark"></span>
+        <span class="brand-word">Bluntz</span>
+      </a>
+
+      <div class="nav-right">
+        <a href="cart.html">Bag (<span data-cart-count>0</span>)</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false">Menu</button>
       </div>
     </div>
   </header>
 
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="index.html">Home</a>
+    <a href="shopping.html">Shop</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#contact">Contact</a>
+    <a href="cart.html">Bag (<span data-cart-count>0</span>)</a>
+  </nav>
+
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html">Home</a>
-          <span>/</span>
-          <span>Shop</span>
-        </nav>
+    <section class="page-head">
+      <div class="wrap">
+        <div class="crumb"><a href="index.html">Home</a> / Shop</div>
         <h1>All Pieces</h1>
-        <p>Heavyweight graphic crewnecks and racing polo sweats — select your size and add straight to your bag.</p>
+        <p>Drop 01. Relaxed heavyweight sweats in sizes S to XL.</p>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="filter-bar">
-          <div class="chip-group" role="tablist" aria-label="Product categories">
-            <button type="button" class="chip active" data-store-filter="All">All (5)</button>
-            <button type="button" class="chip" data-store-filter="Crewnecks">Crewnecks (3)</button>
-            <button type="button" class="chip" data-store-filter="Polo Sweats">Polo Sweats (2)</button>
+    <section class="section" style="border-bottom: none;">
+      <div class="wrap">
+        <div class="toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Categories">
+            <button type="button" class="filter-tab active" data-store-filter="All">All (5)</button>
+            <button type="button" class="filter-tab" data-store-filter="Crewnecks">Crewnecks (3)</button>
+            <button type="button" class="filter-tab" data-store-filter="Polo Sweats">Polo Sweats (2)</button>
           </div>
 
-          <div class="store-controls">
-            <label for="storeSearch" class="sr-only">Search products</label>
-            <input id="storeSearch" class="input-control" type="search" placeholder="Search pieces...">
+          <div class="toolbar-inputs">
+            <label for="storeSearch" class="sr-only">Search pieces</label>
+            <input id="storeSearch" class="line-input" type="search" placeholder="Search name or SKU">
 
-            <label for="storeSort" class="sr-only">Sort products</label>
-            <select id="storeSort" class="select-control">
+            <label for="storeSort" class="sr-only">Sort pieces</label>
+            <select id="storeSort" class="line-select">
               <option value="featured">Sort: Featured</option>
-              <option value="price-asc">Price: Low → High</option>
-              <option value="price-desc">Price: High → Low</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
             </select>
           </div>
         </div>
@@ -83,43 +79,39 @@
     </section>
   </main>
 
-  <!-- FOOTER -->
   <footer class="site-footer">
-    <div class="container">
+    <div class="wrap">
       <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="index.html" class="brand">
-            <span class="brand-mark"><img src="img.jpeg" alt="BLUNTZ logo"></span>
-            <span class="brand-name">BLUNTZ <span>Collection</span></span>
-          </a>
-          <p>Bold, modern streetwear designed for comfort, confidence, and everyday expression.</p>
+        <div>
+          <span class="brand-word">Bluntz</span>
+          <p>Fashion and apparel store. Small-batch graphic crewnecks and collared sweats shipped nationwide.</p>
         </div>
         <div>
-          <h4>Explore</h4>
+          <h4>Store</h4>
           <ul class="footer-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="shopping.html">Shop All</a></li>
-            <li><a href="cart.html">Shopping Bag</a></li>
+            <li><a href="shopping.html">Shop all</a></li>
+            <li><a href="cart.html">Bag</a></li>
+            <li><a href="index.html#lookbook">Lookbook</a></li>
           </ul>
         </div>
         <div>
-          <h4>Categories</h4>
+          <h4>Info</h4>
           <ul class="footer-links">
-            <li><a href="shopping.html">Graphic Crewnecks</a></li>
-            <li><a href="shopping.html">Racing Polo Sweats</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Support</h4>
-          <ul class="footer-links">
-            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#about">About</a></li>
             <li><a href="index.html#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul class="footer-links">
+            <li>orders@bluntzcollection.com</li>
+            <li>Mon–Sat, 9am–7pm</li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 BLUNTZ Collection. All rights reserved.</span>
-        <span>Free delivery on orders over ₦35,000.</span>
+        <span>&copy; 2026 BLUNTZ Collection</span>
+        <span>Drop 01</span>
       </div>
     </div>
   </footer>
